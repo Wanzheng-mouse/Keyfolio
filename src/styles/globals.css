@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-900: #054e3a;
+  --color-brand-800: #065f46;
+  --color-brand-700: #0a6245;
+  --color-brand-600: #0d7a56;
+  --color-brand-100: #d6f3e4;
+  --color-brand-50: #e9f8f0;
+  --color-brand-border: #b7e4ce;
+
+  --color-sidebar: #eff4f1;
+  --color-canvas: #f8faf9;
+  --color-surface: #ffffff;
+  --color-line: #e4ebe7;
+
+  --color-warn: #f59e0b;
+  --color-warn-bg: #fef3c7;
+
+  --font-sans: "Microsoft YaHei UI", "Segoe UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+:root {
+  color-scheme: light;
+  font-family: var(--font-sans);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: #f8faf9;
+  color: #111827;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 细腻滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d1ddd6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b5c7bd;
+}
+
+/* Hero 卡片等高线背景质感 */
+.hero-forest-bg {
+  background: linear-gradient(135deg, #065f46 0%, #0a6245 55%, #044a36 100%);
+}
