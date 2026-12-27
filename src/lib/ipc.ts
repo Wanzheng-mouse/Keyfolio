@@ -33,12 +33,14 @@ export interface LinkedSubscriptionSummary {
 export interface AccountItem {
   id: string;
   serviceName: string;
+  alias: string;
   iconKey: string;
   loginUrl: string;
   username: string;
   loginMethod: "password" | "linked" | string;
   linkedAccountId: string | null;
   linkedAccountName: string | null;
+  linkedAccountAlias: string | null;
   linkedAccountUsername: string | null;
   linkedAccountIconKey: string | null;
   has2fa: boolean;
@@ -54,6 +56,7 @@ export interface AccountItem {
 
 export interface CreateAccountInput {
   serviceName: string;
+  alias?: string;
   iconKey?: string;
   loginUrl?: string;
   username: string;
@@ -69,6 +72,7 @@ export interface CreateAccountInput {
 export interface UpdateAccountInput {
   id: string;
   serviceName: string;
+  alias?: string;
   iconKey?: string;
   loginUrl?: string;
   username: string;
@@ -475,4 +479,52 @@ export async function markAllNotificationsRead(): Promise<void> {
 export async function checkRenewalNotifications(): Promise<number> {
   if (!isTauriRuntime()) return 0;
   return invoke<number>("check_renewal_notifications");
+}
+
+// ── Settings, Encrypted Backup & CSV Import API ──────────────────────────────
+
+export interface UpdateSettingsInput {
+  nickname: string;
+  monthlyBudgetCents: number;
+  autoLockMinutes: number;
+  clipboardClearSeconds: number;
+}
+
+export interface CsvAccountRow {
+  serviceName: string;
+  loginUrl: string;
+  username: string;
+  password: string;
+  notes?: string;
+}
+
+export interface ImportResult {
+  importedCount: number;
+  skippedCount: number;
+}
+
+export async function updateAppSettings(input: UpdateSettingsInput): Promise<void> {
+  return invoke<void>("update_app_settings", { input });
+}
+
+export async function exportEncryptedBackup(backupPassword: string): Promise<string> {
+  return invoke<string>("export_encrypted_backup", { backupPassword });
+}
+
+export async function importEncryptedBackup(
+  backupJson: string,
+  backupPassword: string
+): Promise<ImportResult> {
+  return invoke<ImportResult>("import_encrypted_backup", {
+    backupJson,
+    backupPassword,
+  });
+}
+
+export async function importAccountsCsv(rows: CsvAccountRow[]): Promise<ImportResult> {
+  return invoke<ImportResult>("import_accounts_csv", { rows });
+}
+
+export async function openDataFolder(): Promise<void> {
+  return invoke<void>("open_data_folder");
 }

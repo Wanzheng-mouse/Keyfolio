@@ -39,7 +39,25 @@ export function ServiceIcon({
     );
   }
 
-  const k = iconKey.toLowerCase();
+  // 当 iconKey 为 default 或未指定时，根据服务名称智能匹配内置品牌图标（含中文别名与常见拼写容错）
+  let k = iconKey.toLowerCase();
+  if (!k || k === "default") {
+    const n = name.trim().toLowerCase();
+    if (/google|googe|googl|gmail|谷歌/.test(n)) k = "google";
+    else if (/chatgpt|openai|gpt/.test(n)) k = "chatgpt";
+    else if (/claude|anthropic/.test(n)) k = "claude";
+    else if (/cursor/.test(n)) k = "cursor";
+    else if (/gemini/.test(n)) k = "gemini";
+    else if (/midjourney/.test(n)) k = "midjourney";
+    else if (/perplexity/.test(n)) k = "perplexity";
+    else if (/deepseek/.test(n)) k = "deepseek";
+    else if (/copilot/.test(n)) k = "copilot";
+    else if (/github/.test(n)) k = "github";
+    else if (/notion/.test(n)) k = "notion";
+    else if (/figma/.test(n)) k = "figma";
+    else if (/bilibili|b站|哔哩/.test(n)) k = "bilibili";
+    else if (/netease|网易云/.test(n)) k = "netease";
+  }
 
   if (k === "chatgpt") {
     return (

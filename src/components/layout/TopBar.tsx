@@ -66,18 +66,18 @@ export function TopBar() {
   };
 
   return (
-    <header className="relative flex h-[58px] shrink-0 items-center justify-between border-b border-[#E4EBE7] bg-white px-6">
+    <header className="relative z-20 flex h-[62px] shrink-0 items-center justify-between border-b border-[#DCE7E1]/80 bg-white/85 px-6 backdrop-blur-md">
       {/* 全局搜索入口 */}
       <button
         type="button"
         onClick={() => setSearchOpen(true)}
-        className="flex h-[36px] w-full max-w-[460px] items-center justify-between rounded-[10px] border border-[#E4EBE7] bg-[#F4F6F5] px-3 text-[13px] text-[#6B7280] transition-colors hover:border-[#B7E4CE] hover:bg-[#EFF5F2] cursor-pointer"
+        className="flex h-[38px] w-full max-w-[460px] items-center justify-between rounded-[11px] border border-[#DCE7E1] bg-[#F5F8F6] px-3.5 text-[13px] text-[#64748B] shadow-2xs transition-all hover:border-[#9AD4B7] hover:bg-white cursor-pointer"
       >
         <span className="flex items-center gap-2">
-          <Search className="h-4 w-4 text-[#6B7280]" strokeWidth={1.8} />
-          <span>搜索账号或订阅</span>
+          <Search className="h-4 w-4 text-[#64748B]" strokeWidth={1.9} />
+          <span>搜索账号、邮箱或订阅...</span>
         </span>
-        <kbd className="rounded-[6px] border border-[#D1D5DB] bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#6B7280]">
+        <kbd className="rounded-[6px] border border-[#D1DDD6] bg-white px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#64748B] shadow-2xs">
           Ctrl K
         </kbd>
       </button>

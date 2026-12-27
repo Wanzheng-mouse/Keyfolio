@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { LogicalSize, getCurrentWindow } from "@tauri-apps/api/window";
-import { Settings } from "lucide-react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { LockScreen } from "@/components/common/LockScreen";
@@ -11,41 +10,16 @@ import { VaultPage } from "@/features/vault/VaultPage";
 import { SubscriptionsPage } from "@/features/subscriptions/SubscriptionsPage";
 import { CalendarPage } from "@/features/calendar/CalendarPage";
 import { AnalyticsPage } from "@/features/analytics/AnalyticsPage";
+import { SettingsPage } from "@/features/settings/SettingsPage";
 import { useVaultStore } from "@/stores/vaultStore";
 import { isTauriRuntime } from "@/lib/ipc";
-
-function SettingsPlaceholder() {
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[26px] font-bold tracking-tight text-[#111827]">
-          设置
-        </h1>
-        <span className="rounded-full border border-[#B7E4CE] bg-[#E9F8F0] px-3 py-1 text-[12px] font-medium text-[#065F46]">
-          阶段四开发
-        </span>
-      </div>
-
-      <div className="flex min-h-[380px] flex-col items-center justify-center rounded-[16px] border border-dashed border-[#CBE0D4] bg-white p-10 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-[#E9F8F0] text-[#065F46]">
-          <Settings className="h-7 w-7" strokeWidth={1.8} />
-        </div>
-        <h2 className="mt-4 text-[18px] font-semibold text-[#111827]">
-          设置与数据备份
-        </h2>
-        <p className="mt-2 max-w-[440px] text-[13.5px] leading-relaxed text-[#6B7280]">
-          将在阶段四接入月度预算修改、主密码修改、自动锁屏配置、.keyfolio 加密备份导出与浏览器 CSV 导入。
-        </p>
-      </div>
-    </div>
-  );
-}
 
 export function App() {
   const status = useVaultStore((s) => s.status);
   const loading = useVaultStore((s) => s.loading);
   const activeNav = useVaultStore((s) => s.activeNav);
   const fetchStatus = useVaultStore((s) => s.fetchStatus);
+  const lockVault = useVaultStore((s) => s.lockVault);
 
   const isUnlocked = Boolean(status?.initialized && status?.unlocked);
   const lastWindowModeRef = useRef<"lock" | "setup" | "main" | null>(null);
@@ -53,6 +27,27 @@ export function App() {
   useEffect(() => {
     void fetchStatus();
   }, [fetchStatus]);
+
+  // 闲置自动锁屏
+  useEffect(() => {
+    const mins = status?.autoLockMinutes ?? 0;
+    if (!isUnlocked || mins <= 0) return;
+
+    let timer = window.setTimeout(() => void lockVault(), mins * 60 * 1000);
+    const reset = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void lockVault(), mins * 60 * 1000);
+    };
+    window.addEventListener("mousemove", reset);
+    window.addEventListener("keydown", reset);
+    window.addEventListener("mousedown", reset);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("mousemove", reset);
+      window.removeEventListener("keydown", reset);
+      window.removeEventListener("mousedown", reset);
+    };
+  }, [isUnlocked, status?.autoLockMinutes, lockVault]);
 
   // 登录/锁屏态使用紧凑小窗口，解锁后自动展开并居中为主界面尺寸
   useEffect(() => {
@@ -101,12 +96,12 @@ export function App() {
   }
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-[#F8FAF9]">
+    <div className="app-canvas-bg flex h-full w-full overflow-hidden">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="mx-auto max-w-[1160px]">
+        <main className="flex-1 overflow-y-auto px-7 py-6">
+          <div key={activeNav} className="page-fade-in mx-auto max-w-[1180px]">
             {activeNav === "dashboard" ? (
               <DashboardPage />
             ) : activeNav === "vault" ? (
@@ -118,7 +113,7 @@ export function App() {
             ) : activeNav === "analytics" ? (
               <AnalyticsPage />
             ) : (
-              <SettingsPlaceholder />
+              <SettingsPage />
             )}
           </div>
         </main>

@@ -95,8 +95,8 @@ export function AnalyticsPage() {
 
       {/* 顶部三项 KPI */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="rounded-[16px] border border-[#E4EBE7] bg-white p-5">
-          <div className="text-[13px] text-[#6B7280]">月均摊销支出</div>
+        <div className="card-surface rounded-[18px] p-5">
+          <div className="text-[13px] font-medium text-[#64748B]">月均摊销支出</div>
           <div className="mt-2 font-mono text-[28px] font-bold text-[#065F46] tabular-nums">
             {formatCny(totalMonthly)}
           </div>
@@ -104,21 +104,21 @@ export function AnalyticsPage() {
             年付/季付已按月折算
           </div>
         </div>
-        <div className="rounded-[16px] border border-[#E4EBE7] bg-white p-5">
-          <div className="text-[13px] text-[#6B7280]">年度预计总支出</div>
-          <div className="mt-2 font-mono text-[28px] font-bold text-[#111827] tabular-nums">
+        <div className="card-surface rounded-[18px] p-5">
+          <div className="text-[13px] font-medium text-[#64748B]">年度预计总支出</div>
+          <div className="mt-2 font-mono text-[28px] font-bold text-[#0F172A] tabular-nums">
             {formatCny(data?.yearlyProjectedCents ?? 0, false)}
           </div>
           <div className="mt-1 text-[11.5px] text-[#9CA3AF]">
             按当前有效订阅估算
           </div>
         </div>
-        <div className="rounded-[16px] border border-[#E4EBE7] bg-white p-5">
-          <div className="text-[13px] text-[#6B7280]">最高单项月费</div>
-          <div className="mt-2 font-mono text-[28px] font-bold text-[#111827] tabular-nums">
+        <div className="card-surface rounded-[18px] p-5">
+          <div className="text-[13px] font-medium text-[#64748B]">最高单项月费</div>
+          <div className="mt-2 font-mono text-[28px] font-bold text-[#0F172A] tabular-nums">
             {formatCny(data?.highestMonthlyCents ?? 0, false)}
           </div>
-          <div className="mt-1 truncate text-[11.5px] text-[#6B7280]">
+          <div className="mt-1 truncate text-[11.5px] text-[#64748B]">
             {data?.highestName || "暂无有效订阅"}
           </div>
         </div>

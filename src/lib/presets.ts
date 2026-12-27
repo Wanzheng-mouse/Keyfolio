@@ -194,6 +194,21 @@ export const REMIND_OPTIONS = [
 export function matchPreset(serviceName: string): ServicePreset | undefined {
   const q = serviceName.trim().toLowerCase();
   if (!q) return undefined;
+  const aliases: Record<string, string> = {
+    谷歌: "google",
+    googe: "google",
+    gmail: "google",
+    网易云: "netease",
+    b站: "bilibili",
+    哔哩: "bilibili",
+    openai: "chatgpt",
+    anthropic: "claude",
+  };
+  for (const [alias, key] of Object.entries(aliases)) {
+    if (q.includes(alias)) {
+      return SERVICE_PRESETS.find((p) => p.key === key);
+    }
+  }
   return SERVICE_PRESETS.find(
     (p) => q === p.key || q.includes(p.key) || q.includes(p.name.toLowerCase())
   );

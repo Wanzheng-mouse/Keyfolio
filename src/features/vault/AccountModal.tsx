@@ -38,6 +38,7 @@ export function AccountModal({
   const showToast = useVaultStore((s) => s.showToast);
 
   const [serviceName, setServiceName] = useState("");
+  const [alias, setAlias] = useState("");
   const [iconKey, setIconKey] = useState("default");
   const [loginUrl, setLoginUrl] = useState("");
   const [loginMethod, setLoginMethod] = useState<"password" | "linked">("password");
@@ -61,6 +62,7 @@ export function AccountModal({
 
     if (editing) {
       setServiceName(editing.serviceName);
+      setAlias(editing.alias || "");
       setIconKey(editing.iconKey || "default");
       setLoginUrl(editing.loginUrl || "");
       setLoginMethod(editing.loginMethod === "linked" ? "linked" : "password");
@@ -82,6 +84,7 @@ export function AccountModal({
       }
     } else {
       setServiceName("");
+      setAlias("");
       setIconKey("default");
       setLoginUrl("");
       setLoginMethod("password");
@@ -171,6 +174,7 @@ export function AccountModal({
         await updateAccount({
           id: editing.id,
           serviceName: serviceName.trim(),
+          alias: alias.trim(),
           iconKey,
           loginUrl: loginUrl.trim(),
           username: finalUsername,
@@ -187,6 +191,7 @@ export function AccountModal({
       } else {
         const id = await createAccount({
           serviceName: serviceName.trim(),
+          alias: alias.trim(),
           iconKey,
           loginUrl: loginUrl.trim(),
           username: finalUsername,
@@ -312,6 +317,38 @@ export function AccountModal({
           </div>
 
           <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="text-[13px] font-medium text-[#374151]">
+                账号别名 / 用途（多账号区分，可选）
+              </label>
+              <div className="flex items-center gap-1">
+                {["主号", "工作号", "小号", "美区号", "备用"].map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setAlias(tag)}
+                    className={cn(
+                      "rounded-md border px-1.5 py-0.5 text-[11px] cursor-pointer",
+                      alias === tag
+                        ? "border-[#065F46] bg-[#E9F8F0] font-semibold text-[#065F46]"
+                        : "border-[#E4EBE7] bg-[#F8FAF9] text-[#6B7280] hover:bg-[#EFF4F1]"
+                    )}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              type="text"
+              value={alias}
+              onChange={(e) => setAlias(e.target.value)}
+              placeholder="如 主号 / 工作号 / 个人美区（用于区分同平台多个账号）"
+              className="h-[40px] w-full rounded-[10px] border border-[#D1DBD5] bg-white px-3 text-[13.5px] outline-none focus:border-[#065F46] focus:ring-2 focus:ring-[#D6F3E4]"
+            />
+          </div>
+
+          <div>
             <label className="mb-1.5 block text-[13px] font-medium text-[#374151]">
               登录网址
             </label>
@@ -379,7 +416,8 @@ export function AccountModal({
                 <option value="">请选择要关联的主账号...</option>
                 {linkableAccounts.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.serviceName}（{a.username}）
+                    {a.serviceName}
+                    {a.alias ? ` · ${a.alias}` : ""}（{a.username}）
                   </option>
                 ))}
               </select>

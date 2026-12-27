@@ -69,6 +69,11 @@ pub fn run() {
             commands::analytics::mark_notification_read,
             commands::analytics::mark_all_notifications_read,
             commands::analytics::check_renewal_notifications,
+            commands::settings::update_app_settings,
+            commands::settings::export_encrypted_backup,
+            commands::settings::import_encrypted_backup,
+            commands::settings::import_accounts_csv,
+            commands::settings::open_data_folder,
         ])
         .run(tauri::generate_context!())
         .expect("error while running keyfolio application");

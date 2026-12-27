@@ -125,6 +125,12 @@ pub fn run(conn: &Connection) -> AppResult<()> {
             [],
         )?;
     }
+    if !account_cols.iter().any(|c| c == "alias") {
+        conn.execute(
+            "ALTER TABLE accounts ADD COLUMN alias TEXT NOT NULL DEFAULT ''",
+            [],
+        )?;
+    }
 
     // 预置分类标签（与原型图保持一致）
     let default_categories = [

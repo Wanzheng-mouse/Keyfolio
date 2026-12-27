@@ -264,7 +264,7 @@ export function VaultPage() {
               setEditingAccount(null);
               setModalOpen(true);
             }}
-            className="flex h-[38px] items-center gap-1.5 rounded-[10px] bg-[#065F46] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#054E3A] cursor-pointer"
+            className="btn-forest flex h-[38px] items-center gap-1.5 rounded-[10px] px-4 text-[13.5px] font-semibold text-white cursor-pointer"
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} />
             <span>添加账号</span>
@@ -396,7 +396,7 @@ export function VaultPage() {
         {/* 左侧账号列表 */}
         <div
           className={cn(
-            "flex flex-col rounded-[16px] border border-[#E4EBE7] bg-white p-4 transition-all",
+            "card-surface flex flex-col rounded-[18px] p-4 transition-all",
             activeAccount ? "col-span-7" : "col-span-12"
           )}
         >
@@ -555,17 +555,25 @@ export function VaultPage() {
                         size="md"
                       />
                       <div className="min-w-0">
-                        <div className="truncate text-[14.5px] font-semibold text-[#111827]">
-                          {acc.serviceName}
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-[14.5px] font-semibold text-[#111827]">
+                            {acc.serviceName}
+                          </span>
+                          {acc.alias && (
+                            <span className="shrink-0 rounded-[5px] border border-[#B7E4CE] bg-[#E9F8F0] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#065F46]">
+                              {acc.alias}
+                            </span>
+                          )}
                         </div>
                         <div className="truncate text-[12.5px] text-[#6B7280]">
                           {acc.loginMethod === "linked" && acc.linkedAccountName ? (
                             <span className="inline-flex items-center gap-1 text-[#065F46]">
                               <Link2 className="h-3 w-3 shrink-0" />
                               <span>
-                                通过 {acc.linkedAccountName} 登录
+                                通过 {acc.linkedAccountName}
+                                {acc.linkedAccountAlias ? ` · ${acc.linkedAccountAlias}` : ""} 登录
                                 {acc.linkedAccountUsername
-                                  ? ` · ${acc.linkedAccountUsername}`
+                                  ? ` (${acc.linkedAccountUsername})`
                                   : ""}
                               </span>
                             </span>
@@ -618,9 +626,16 @@ export function VaultPage() {
                     size="lg"
                   />
                   <div>
-                    <h2 className="text-[22px] font-bold tracking-tight text-[#111827]">
-                      {activeAccount.serviceName}
-                    </h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-[22px] font-bold tracking-tight text-[#111827]">
+                        {activeAccount.serviceName}
+                      </h2>
+                      {activeAccount.alias && (
+                        <span className="rounded-[6px] border border-[#B7E4CE] bg-[#E9F8F0] px-2 py-0.5 text-[11.5px] font-semibold text-[#065F46]">
+                          {activeAccount.alias}
+                        </span>
+                      )}
+                    </div>
                     {activeAccount.linkedSubscription?.planName && (
                       <span className="mt-1 inline-block rounded-[6px] bg-[#16A34A] px-2.5 py-0.5 text-[12px] font-semibold text-white">
                         {activeAccount.linkedSubscription.planName}
@@ -786,6 +801,9 @@ export function VaultPage() {
                         </div>
                         <div className="text-[13.5px] font-semibold text-[#111827]">
                           {activeAccount.linkedAccountName}
+                          {activeAccount.linkedAccountAlias
+                            ? ` · ${activeAccount.linkedAccountAlias}`
+                            : ""}
                           <span className="ml-1.5 text-[12px] font-normal text-[#4B5563]">
                             {activeAccount.linkedAccountUsername}
                           </span>

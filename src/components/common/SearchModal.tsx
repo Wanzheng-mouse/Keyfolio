@@ -46,6 +46,7 @@ export function SearchModal() {
     return accounts.filter(
       (a) =>
         a.serviceName.toLowerCase().includes(q) ||
+        (a.alias || "").toLowerCase().includes(q) ||
         a.username.toLowerCase().includes(q) ||
         (a.categoryName || "").toLowerCase().includes(q)
     );
@@ -120,6 +121,11 @@ export function SearchModal() {
                           <div>
                             <div className="text-[13.5px] font-semibold text-[#111827]">
                               {acc.serviceName}
+                              {acc.alias ? (
+                                <span className="ml-1.5 text-[11.5px] font-medium text-[#065F46]">
+                                  · {acc.alias}
+                                </span>
+                              ) : null}
                             </div>
                             <div className="text-[12px] text-[#6B7280]">
                               {acc.username}

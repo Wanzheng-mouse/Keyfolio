@@ -509,7 +509,7 @@ export function SubscriptionsPage() {
         <button
           type="button"
           onClick={() => setCreatingNew(true)}
-          className="flex h-[38px] items-center gap-1.5 rounded-[10px] bg-[#065F46] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#054E3A] cursor-pointer"
+          className="btn-forest flex h-[38px] items-center gap-1.5 rounded-[10px] px-4 text-[13.5px] font-semibold text-white cursor-pointer"
         >
           <Plus className="h-4 w-4" strokeWidth={2.2} />
           <span>添加订阅</span>
@@ -556,7 +556,7 @@ export function SubscriptionsPage() {
       </div>
 
       {/* 顶部三栏汇总卡 */}
-      <div className="grid grid-cols-3 divide-x divide-[#E4EBE7] rounded-[16px] border border-[#E4EBE7] bg-white px-2 py-5">
+      <div className="card-surface grid grid-cols-3 divide-x divide-[#EEF2F0] rounded-[18px] px-2 py-5">
         <div className="px-6">
           <div className="text-[13px] text-[#4B5563]">有效订阅</div>
           <div className="mt-1.5 font-mono text-[28px] font-bold leading-none text-[#065F46] tabular-nums">
@@ -582,7 +582,7 @@ export function SubscriptionsPage() {
         {/* 左侧订阅列表 */}
         <div
           className={cn(
-            "flex flex-col rounded-[16px] border border-[#E4EBE7] bg-white p-4 transition-all",
+            "card-surface flex flex-col rounded-[18px] p-4 transition-all",
             showEditor ? "col-span-7" : "col-span-12"
           )}
         >
@@ -855,7 +855,8 @@ export function SubscriptionsPage() {
                     <option value="">暂不关联账号</option>
                     {accounts.map((a) => (
                       <option key={a.id} value={a.id}>
-                        {a.username}（{a.serviceName}）
+                        {a.username}（{a.serviceName}
+                        {a.alias ? ` · ${a.alias}` : ""}）
                       </option>
                     ))}
                   </select>

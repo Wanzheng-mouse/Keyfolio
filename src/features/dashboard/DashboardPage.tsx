@@ -222,7 +222,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            className="flex h-[38px] items-center gap-1.5 rounded-[10px] bg-[#065F46] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#054E3A] cursor-pointer"
+            className="btn-forest flex h-[38px] items-center gap-1.5 rounded-[10px] px-4 text-[13.5px] font-semibold text-white cursor-pointer"
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} />
             <span>新增</span>
@@ -302,14 +302,14 @@ export function DashboardPage() {
         <button
           type="button"
           onClick={() => setActiveNav("vault")}
-          className="col-span-3 flex flex-col justify-between rounded-[16px] border border-[#E4EBE7] bg-white p-5 text-left transition-colors hover:border-[#B7E4CE] cursor-pointer"
+          className="card-interactive col-span-3 flex flex-col justify-between rounded-[18px] p-5 text-left cursor-pointer"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#E9F8F0] text-[#065F46]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#E9F8F0] text-[#065F46] ring-1 ring-[#C6E8D6]">
             <UserRound className="h-5 w-5" strokeWidth={1.9} />
           </div>
           <div className="mt-4">
-            <div className="text-[13px] text-[#4B5563]">网站账号</div>
-            <div className="mt-1 font-mono text-[32px] font-bold leading-none text-[#111827] tabular-nums">
+            <div className="text-[13px] font-medium text-[#64748B]">已存账号</div>
+            <div className="mt-1 font-mono text-[32px] font-bold leading-none text-[#0F172A] tabular-nums">
               {data?.accountCount ?? 0}
             </div>
           </div>
@@ -318,14 +318,14 @@ export function DashboardPage() {
         <button
           type="button"
           onClick={() => setActiveNav("subscriptions")}
-          className="col-span-3 flex flex-col justify-between rounded-[16px] border border-[#E4EBE7] bg-white p-5 text-left transition-colors hover:border-[#B7E4CE] cursor-pointer"
+          className="card-interactive col-span-3 flex flex-col justify-between rounded-[18px] p-5 text-left cursor-pointer"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#E9F8F0] text-[#065F46]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#E9F8F0] text-[#065F46] ring-1 ring-[#C6E8D6]">
             <Layers className="h-5 w-5" strokeWidth={1.9} />
           </div>
           <div className="mt-4">
-            <div className="text-[13px] text-[#4B5563]">有效订阅</div>
-            <div className="mt-1 font-mono text-[32px] font-bold leading-none text-[#111827] tabular-nums">
+            <div className="text-[13px] font-medium text-[#64748B]">有效订阅</div>
+            <div className="mt-1 font-mono text-[32px] font-bold leading-none text-[#0F172A] tabular-nums">
               {data?.activeSubscriptionCount ?? 0}
             </div>
           </div>
@@ -334,9 +334,9 @@ export function DashboardPage() {
 
       {/* 第二行：近半年支出 + 即将续费 */}
       <div className="grid grid-cols-12 gap-4">
-        <div className="col-span-7 rounded-[16px] border border-[#E4EBE7] bg-white p-5">
+        <div className="card-surface col-span-7 rounded-[18px] p-5">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-[16px] font-bold text-[#111827]">近半年支出</h2>
+            <h2 className="text-[16px] font-bold text-[#0F172A]">近半年支出</h2>
             <button
               type="button"
               onClick={() => setActiveNav("analytics")}
@@ -348,7 +348,7 @@ export function DashboardPage() {
           <TrendAreaChart points={data?.trend6Months ?? []} />
         </div>
 
-        <div className="col-span-5 flex flex-col rounded-[16px] border border-[#E4EBE7] bg-white p-5">
+        <div className="card-surface col-span-5 flex flex-col rounded-[18px] p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-[16px] font-bold text-[#111827]">即将续费</h2>
             <button
@@ -410,7 +410,7 @@ export function DashboardPage() {
       </div>
 
       {/* 第三行：常用账号 */}
-      <div className="rounded-[16px] border border-[#E4EBE7] bg-white p-5">
+      <div className="card-surface rounded-[18px] p-5">
         <div className="mb-3.5 flex items-center justify-between">
           <h2 className="text-[16px] font-bold text-[#111827]">常用账号</h2>
           <button

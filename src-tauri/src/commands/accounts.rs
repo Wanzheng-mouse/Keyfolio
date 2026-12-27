@@ -35,12 +35,14 @@ pub struct LinkedSubscriptionSummary {
 pub struct AccountItem {
     pub id: String,
     pub service_name: String,
+    pub alias: String,
     pub icon_key: String,
     pub login_url: String,
     pub username: String,
     pub login_method: String,
     pub linked_account_id: Option<String>,
     pub linked_account_name: Option<String>,
+    pub linked_account_alias: Option<String>,
     pub linked_account_username: Option<String>,
     pub linked_account_icon_key: Option<String>,
     pub has_2fa: bool,
@@ -58,6 +60,7 @@ pub struct AccountItem {
 #[serde(rename_all = "camelCase")]
 pub struct CreateAccountInput {
     pub service_name: String,
+    pub alias: Option<String>,
     pub icon_key: Option<String>,
     pub login_url: Option<String>,
     pub username: String,
@@ -75,6 +78,7 @@ pub struct CreateAccountInput {
 pub struct UpdateAccountInput {
     pub id: String,
     pub service_name: String,
+    pub alias: Option<String>,
     pub icon_key: Option<String>,
     pub login_url: Option<String>,
     pub username: String,
@@ -165,12 +169,14 @@ pub fn list_accounts(
         SELECT
             a.id,
             a.service_name,
+            a.alias,
             a.icon_key,
             a.login_url,
             a.username,
             a.login_method,
             a.linked_account_id,
             pa.service_name AS parent_name,
+            pa.alias AS parent_alias,
             pa.username AS parent_username,
             pa.icon_key AS parent_icon_key,
             a.has_2fa,
@@ -206,17 +212,17 @@ pub fn list_accounts(
 
     let items = stmt
         .query_map([], |row| {
-            let sub_id: Option<String> = row.get(18)?;
+            let sub_id: Option<String> = row.get(20)?;
             let linked_subscription = match sub_id {
                 Some(id) => Some(LinkedSubscriptionSummary {
                     id,
-                    name: row.get(19)?,
-                    plan_name: row.get(20)?,
-                    icon_key: row.get(21)?,
-                    amount_cents: row.get(22)?,
-                    billing_cycle: row.get(23)?,
-                    next_billing_date: row.get(24)?,
-                    status: row.get(25)?,
+                    name: row.get(21)?,
+                    plan_name: row.get(22)?,
+                    icon_key: row.get(23)?,
+                    amount_cents: row.get(24)?,
+                    billing_cycle: row.get(25)?,
+                    next_billing_date: row.get(26)?,
+                    status: row.get(27)?,
                 }),
                 None => None,
             };
@@ -224,22 +230,24 @@ pub fn list_accounts(
             Ok(AccountItem {
                 id: row.get(0)?,
                 service_name: row.get(1)?,
-                icon_key: row.get(2)?,
-                login_url: row.get(3)?,
-                username: row.get(4)?,
-                login_method: row.get(5)?,
-                linked_account_id: row.get(6)?,
-                linked_account_name: row.get(7)?,
-                linked_account_username: row.get(8)?,
-                linked_account_icon_key: row.get(9)?,
-                has_2fa: row.get::<_, i64>(10)? != 0,
-                has_notes: row.get::<_, i64>(11)? != 0,
-                category_id: row.get(12)?,
-                category_name: row.get(13)?,
-                is_favorite: row.get::<_, i64>(14)? != 0,
-                last_used_at: row.get(15)?,
-                created_at: row.get(16)?,
-                updated_at: row.get(17)?,
+                alias: row.get(2)?,
+                icon_key: row.get(3)?,
+                login_url: row.get(4)?,
+                username: row.get(5)?,
+                login_method: row.get(6)?,
+                linked_account_id: row.get(7)?,
+                linked_account_name: row.get(8)?,
+                linked_account_alias: row.get(9)?,
+                linked_account_username: row.get(10)?,
+                linked_account_icon_key: row.get(11)?,
+                has_2fa: row.get::<_, i64>(12)? != 0,
+                has_notes: row.get::<_, i64>(13)? != 0,
+                category_id: row.get(14)?,
+                category_name: row.get(15)?,
+                is_favorite: row.get::<_, i64>(16)? != 0,
+                last_used_at: row.get(17)?,
+                created_at: row.get(18)?,
+                updated_at: row.get(19)?,
                 linked_subscription,
             })
         })?
@@ -291,6 +299,7 @@ pub fn create_account(
 
     let id = Uuid::new_v4().to_string();
     let now = Utc::now().to_rfc3339();
+    let alias = input.alias.unwrap_or_default().trim().to_string();
     let icon_key = input
         .icon_key
         .unwrap_or_else(|| "default".into())
@@ -302,15 +311,16 @@ pub fn create_account(
     conn.execute(
         r#"
         INSERT INTO accounts (
-            id, service_name, icon_key, login_url, username,
+            id, service_name, alias, icon_key, login_url, username,
             login_method, linked_account_id,
             password_enc, password_nonce, has_2fa, notes_enc, notes_nonce,
             category_id, is_favorite, last_used_at, created_at, updated_at
-        ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, NULL, ?15, ?16)
+        ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, NULL, ?16, ?17)
         "#,
         params![
             id,
             service_name,
+            alias,
             if icon_key.is_empty() { "default" } else { &icon_key },
             login_url,
             username,
@@ -363,6 +373,7 @@ pub fn update_account(
     }
 
     let now = Utc::now().to_rfc3339();
+    let alias = input.alias.unwrap_or_default().trim().to_string();
     let icon_key = input
         .icon_key
         .unwrap_or_else(|| "default".into())
@@ -393,19 +404,21 @@ pub fn update_account(
         r#"
         UPDATE accounts
         SET service_name = ?1,
-            icon_key = ?2,
-            login_url = ?3,
-            username = ?4,
-            login_method = ?5,
-            linked_account_id = ?6,
-            has_2fa = ?7,
-            category_id = ?8,
-            is_favorite = ?9,
-            updated_at = ?10
-        WHERE id = ?11
+            alias = ?2,
+            icon_key = ?3,
+            login_url = ?4,
+            username = ?5,
+            login_method = ?6,
+            linked_account_id = ?7,
+            has_2fa = ?8,
+            category_id = ?9,
+            is_favorite = ?10,
+            updated_at = ?11
+        WHERE id = ?12
         "#,
         params![
             service_name,
+            alias,
             if icon_key.is_empty() { "default" } else { &icon_key },
             login_url,
             username,

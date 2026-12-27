@@ -31,13 +31,20 @@ export function Sidebar() {
   const avatarChar = nickname.trim().charAt(0).toUpperCase() || "K";
 
   return (
-    <aside className="flex h-full w-[216px] shrink-0 flex-col border-r border-[#E4EBE7] bg-[#EFF4F1] select-none">
+    <aside className="flex h-full w-[224px] shrink-0 flex-col border-r border-[#DCE7E1] bg-gradient-to-b from-[#EFF5F1] via-[#EBF2EE] to-[#E5EEE9] select-none">
       {/* 品牌区 */}
-      <div className="flex items-center gap-2.5 px-4 pt-5 pb-6">
-        <BrandLogo />
-        <span className="text-[16px] font-bold tracking-tight text-[#111827]">
-          钥册 Keyfolio
-        </span>
+      <div className="flex items-center gap-3 px-4 pt-6 pb-6">
+        <div className="rounded-[12px] p-0.5 ring-1 ring-[#065F46]/15 shadow-xs">
+          <BrandLogo />
+        </div>
+        <div className="leading-tight">
+          <div className="text-[16px] font-bold tracking-tight text-[#0F172A]">
+            钥册 Keyfolio
+          </div>
+          <div className="text-[10.5px] font-medium tracking-wider text-[#64748B]">
+            本地加密管家
+          </div>
+        </div>
       </div>
 
       {/* 主导航 */}
@@ -50,16 +57,19 @@ export function Sidebar() {
               type="button"
               onClick={() => setActiveNav(key)}
               className={cn(
-                "flex h-[42px] w-full items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium transition-colors cursor-pointer",
+                "group relative flex h-[42px] w-full items-center gap-3 rounded-[11px] px-3 text-[14px] font-medium transition-all duration-150 cursor-pointer",
                 isActive
-                  ? "bg-[#D6F3E4] text-[#065F46] font-semibold"
-                  : "text-[#374151] hover:bg-[#E4EEE8] hover:text-[#111827]"
+                  ? "bg-white text-[#065F46] font-semibold shadow-[0_2px_8px_-3px_rgba(6,95,70,0.16)] ring-1 ring-[#C6E8D6]"
+                  : "text-[#374151] hover:bg-white/55 hover:text-[#0F172A]"
               )}
             >
+              {isActive && (
+                <span className="absolute left-1 top-2.5 bottom-2.5 w-[3px] rounded-full bg-[#065F46]" />
+              )}
               <Icon
                 className={cn(
-                  "h-[18px] w-[18px] shrink-0",
-                  isActive ? "text-[#065F46]" : "text-[#4B5563]"
+                  "h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:scale-105",
+                  isActive ? "text-[#065F46]" : "text-[#52606D]"
                 )}
                 strokeWidth={isActive ? 2.2 : 1.8}
               />
@@ -70,28 +80,31 @@ export function Sidebar() {
       </nav>
 
       {/* 底部设置与用户信息 */}
-      <div className="flex flex-col gap-1 px-3 pb-4 pt-2">
+      <div className="flex flex-col gap-2 px-3 pb-4 pt-2">
         <button
           type="button"
           onClick={() => setActiveNav("settings")}
           className={cn(
-            "flex h-[40px] w-full items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium transition-colors cursor-pointer",
+            "relative flex h-[40px] w-full items-center gap-3 rounded-[11px] px-3 text-[14px] font-medium transition-all cursor-pointer",
             activeNav === "settings"
-              ? "bg-[#D6F3E4] text-[#065F46] font-semibold"
-              : "text-[#374151] hover:bg-[#E4EEE8] hover:text-[#111827]"
+              ? "bg-white text-[#065F46] font-semibold shadow-[0_2px_8px_-3px_rgba(6,95,70,0.16)] ring-1 ring-[#C6E8D6]"
+              : "text-[#374151] hover:bg-white/55 hover:text-[#0F172A]"
           )}
         >
-          <Settings className="h-[18px] w-[18px] text-[#4B5563]" strokeWidth={1.8} />
+          <Settings className="h-[18px] w-[18px] text-[#52606D]" strokeWidth={1.8} />
           <span>设置</span>
         </button>
 
-        <div className="mt-1 flex items-center gap-2.5 rounded-[10px] px-3 py-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C7D2FE] text-[13px] font-semibold text-[#3730A3]">
+        <div className="flex items-center gap-2.5 rounded-[12px] border border-[#D4E2DA] bg-white/75 px-3 py-2.5 backdrop-blur-xs">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#065F46] to-[#10B981] text-[13px] font-bold text-white shadow-xs">
             {avatarChar}
           </div>
-          <span className="truncate text-[14px] font-medium text-[#1F2937]">
-            {nickname}
-          </span>
+          <div className="min-w-0 leading-tight">
+            <div className="truncate text-[13.5px] font-semibold text-[#111827]">
+              {nickname}
+            </div>
+            <div className="text-[10.5px] text-[#6B7280]">本地保险库</div>
+          </div>
         </div>
       </div>
     </aside>
