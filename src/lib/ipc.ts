@@ -351,3 +351,128 @@ export async function scanInstalledApps(): Promise<InstalledApp[]> {
 export async function launchLocalApp(exePath: string): Promise<void> {
   return invoke<void>("launch_local_app", { exePath });
 }
+
+// ── Dashboard, Analytics & Notifications API ─────────────────────────────────
+
+export interface MonthPoint {
+  month: string;
+  label: string;
+  amountCents: number;
+}
+
+export interface UpcomingRenewal {
+  id: string;
+  name: string;
+  iconKey: string;
+  subType: string;
+  amountCents: number;
+  billingCycle: string;
+  nextBillingDate: string;
+  daysLeft: number;
+  autoRenew: boolean;
+}
+
+export interface FrequentAccount {
+  id: string;
+  serviceName: string;
+  iconKey: string;
+  username: string;
+  loginMethod: string;
+  linkedAccountName: string | null;
+}
+
+export interface DashboardData {
+  monthSpendCents: number;
+  budgetCents: number;
+  accountCount: number;
+  activeSubscriptionCount: number;
+  trend6Months: MonthPoint[];
+  upcomingRenewals: UpcomingRenewal[];
+  frequentAccounts: FrequentAccount[];
+}
+
+export interface TypeBreakdown {
+  subType: string;
+  monthlyCents: number;
+  count: number;
+}
+
+export interface PaymentRecordItem {
+  id: string;
+  subscriptionId: string;
+  subscriptionName: string;
+  iconKey: string;
+  amountCents: number;
+  paidDate: string;
+  billingMonth: string;
+}
+
+export interface AnalyticsData {
+  monthlyAmortizedCents: number;
+  yearlyProjectedCents: number;
+  budgetCents: number;
+  highestName: string | null;
+  highestMonthlyCents: number;
+  autoMonthlyCents: number;
+  manualMonthlyCents: number;
+  byType: TypeBreakdown[];
+  byMonth12: MonthPoint[];
+  paymentRecords: PaymentRecordItem[];
+}
+
+export interface NotificationItem {
+  id: string;
+  subscriptionId: string | null;
+  title: string;
+  body: string;
+  triggerDate: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export async function getDashboardData(): Promise<DashboardData> {
+  if (isTauriRuntime()) return invoke<DashboardData>("get_dashboard_data");
+  return {
+    monthSpendCents: 0,
+    budgetCents: 60000,
+    accountCount: 0,
+    activeSubscriptionCount: 0,
+    trend6Months: [],
+    upcomingRenewals: [],
+    frequentAccounts: [],
+  };
+}
+
+export async function getAnalyticsData(): Promise<AnalyticsData> {
+  if (isTauriRuntime()) return invoke<AnalyticsData>("get_analytics_data");
+  return {
+    monthlyAmortizedCents: 0,
+    yearlyProjectedCents: 0,
+    budgetCents: 60000,
+    highestName: null,
+    highestMonthlyCents: 0,
+    autoMonthlyCents: 0,
+    manualMonthlyCents: 0,
+    byType: [],
+    byMonth12: [],
+    paymentRecords: [],
+  };
+}
+
+export async function listNotifications(): Promise<NotificationItem[]> {
+  if (isTauriRuntime()) return invoke<NotificationItem[]>("list_notifications");
+  return [];
+}
+
+export async function markNotificationRead(id: string): Promise<void> {
+  return invoke<void>("mark_notification_read", { id });
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  return invoke<void>("mark_all_notifications_read");
+}
+
+export async function checkRenewalNotifications(): Promise<number> {
+  if (!isTauriRuntime()) return 0;
+  return invoke<number>("check_renewal_notifications");
+}

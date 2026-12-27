@@ -63,6 +63,12 @@ pub fn run() {
             commands::reader::trigger_reader_extract,
             commands::local_apps::scan_installed_apps,
             commands::local_apps::launch_local_app,
+            commands::analytics::get_dashboard_data,
+            commands::analytics::get_analytics_data,
+            commands::analytics::list_notifications,
+            commands::analytics::mark_notification_read,
+            commands::analytics::mark_all_notifications_read,
+            commands::analytics::check_renewal_notifications,
         ])
         .run(tauri::generate_context!())
         .expect("error while running keyfolio application");

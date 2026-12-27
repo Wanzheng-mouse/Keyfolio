@@ -54,7 +54,7 @@ export const useVaultStore = create<VaultStore>((set) => ({
   status: null,
   loading: true,
   error: null,
-  activeNav: "vault",
+  activeNav: "dashboard",
   searchOpen: false,
 
   selectedAccountId: null,
