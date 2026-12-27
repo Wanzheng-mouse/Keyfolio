@@ -15,6 +15,11 @@ export type NavKey =
   | "analytics"
   | "settings";
 
+interface ToastState {
+  message: string;
+  type: "success" | "error";
+}
+
 interface VaultStore {
   status: VaultStatus | null;
   loading: boolean;
@@ -22,8 +27,20 @@ interface VaultStore {
   activeNav: NavKey;
   searchOpen: boolean;
 
+  selectedAccountId: string | null;
+  selectedSubscriptionId: string | null;
+  dataVersion: number;
+  toast: ToastState | null;
+
   setActiveNav: (nav: NavKey) => void;
   setSearchOpen: (open: boolean) => void;
+  setSelectedAccountId: (id: string | null) => void;
+  setSelectedSubscriptionId: (id: string | null) => void;
+  navigateToAccount: (id: string) => void;
+  navigateToSubscription: (id: string) => void;
+  bumpDataVersion: () => void;
+  showToast: (message: string, type?: "success" | "error") => void;
+
   clearError: () => void;
   fetchStatus: () => Promise<void>;
   setupVault: (masterPassword: string, nickname?: string) => Promise<boolean>;
@@ -31,15 +48,41 @@ interface VaultStore {
   lockVault: () => Promise<void>;
 }
 
+let toastTimer: number | undefined;
+
 export const useVaultStore = create<VaultStore>((set) => ({
   status: null,
   loading: true,
   error: null,
-  activeNav: "dashboard",
+  activeNav: "vault",
   searchOpen: false,
+
+  selectedAccountId: null,
+  selectedSubscriptionId: null,
+  dataVersion: 0,
+  toast: null,
 
   setActiveNav: (nav) => set({ activeNav: nav }),
   setSearchOpen: (open) => set({ searchOpen: open }),
+  setSelectedAccountId: (id) => set({ selectedAccountId: id }),
+  setSelectedSubscriptionId: (id) => set({ selectedSubscriptionId: id }),
+
+  navigateToAccount: (id) =>
+    set({ activeNav: "vault", selectedAccountId: id, searchOpen: false }),
+
+  navigateToSubscription: (id) =>
+    set({ activeNav: "subscriptions", selectedSubscriptionId: id, searchOpen: false }),
+
+  bumpDataVersion: () => set((s) => ({ dataVersion: s.dataVersion + 1 })),
+
+  showToast: (message, type = "success") => {
+    if (toastTimer) window.clearTimeout(toastTimer);
+    set({ toast: { message, type } });
+    toastTimer = window.setTimeout(() => {
+      set({ toast: null });
+    }, 2600);
+  },
+
   clearError: () => set({ error: null }),
 
   fetchStatus: async () => {
@@ -79,7 +122,12 @@ export const useVaultStore = create<VaultStore>((set) => ({
   lockVault: async () => {
     try {
       const status = await ipcLockVault();
-      set({ status, searchOpen: false });
+      set({
+        status,
+        searchOpen: false,
+        selectedAccountId: null,
+        selectedSubscriptionId: null,
+      });
     } catch (err) {
       set({ error: err instanceof Error ? err.message : String(err) });
     }

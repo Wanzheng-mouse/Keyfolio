@@ -49,6 +49,7 @@ pub fn run(conn: &Connection) -> AppResult<()> {
             name TEXT NOT NULL,
             plan_name TEXT NOT NULL DEFAULT '',
             icon_key TEXT NOT NULL DEFAULT 'default',
+            sub_type TEXT NOT NULL DEFAULT 'ai',
             amount_cents INTEGER NOT NULL DEFAULT 0,
             billing_cycle TEXT NOT NULL DEFAULT 'monthly',
             next_billing_date TEXT NOT NULL,
@@ -79,6 +80,51 @@ pub fn run(conn: &Connection) -> AppResult<()> {
         );
         "#,
     )?;
+
+    // 兼容旧版数据库：若缺少 sub_type 列则自动补充
+    let has_sub_type: bool = conn
+        .prepare("PRAGMA table_info(subscriptions)")?
+        .query_map([], |row| row.get::<_, String>(1))?
+        .filter_map(Result::ok)
+        .any(|col| col == "sub_type");
+    if !has_sub_type {
+        conn.execute(
+            "ALTER TABLE subscriptions ADD COLUMN sub_type TEXT NOT NULL DEFAULT 'ai'",
+            [],
+        )?;
+        // 自动修正已有非 AI 订阅的类型
+        conn.execute(
+            "UPDATE subscriptions SET sub_type = 'entertainment' WHERE icon_key IN ('netease', 'bilibili')",
+            [],
+        )?;
+        conn.execute(
+            "UPDATE subscriptions SET sub_type = 'tools' WHERE icon_key IN ('notion', 'figma', 'google')",
+            [],
+        )?;
+        conn.execute(
+            "UPDATE subscriptions SET sub_type = 'dev' WHERE icon_key IN ('github')",
+            [],
+        )?;
+    }
+
+    // 兼容旧版 accounts 表：新增 login_method 与 linked_account_id（支持 QQ/微信/Google 关联登录）
+    let account_cols: Vec<String> = conn
+        .prepare("PRAGMA table_info(accounts)")?
+        .query_map([], |row| row.get::<_, String>(1))?
+        .filter_map(Result::ok)
+        .collect();
+    if !account_cols.iter().any(|c| c == "login_method") {
+        conn.execute(
+            "ALTER TABLE accounts ADD COLUMN login_method TEXT NOT NULL DEFAULT 'password'",
+            [],
+        )?;
+    }
+    if !account_cols.iter().any(|c| c == "linked_account_id") {
+        conn.execute(
+            "ALTER TABLE accounts ADD COLUMN linked_account_id TEXT REFERENCES accounts(id) ON DELETE SET NULL",
+            [],
+        )?;
+    }
 
     // 预置分类标签（与原型图保持一致）
     let default_categories = [

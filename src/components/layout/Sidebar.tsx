@@ -1,7 +1,7 @@
 import {
   Home,
   Layers,
-  Bot,
+  CreditCard,
   CalendarDays,
   BarChart3,
   Settings,
@@ -19,7 +19,7 @@ interface NavItem {
 const MAIN_NAV_ITEMS: NavItem[] = [
   { key: "dashboard", label: "总览", icon: Home },
   { key: "vault", label: "账号库", icon: Layers },
-  { key: "subscriptions", label: "AI 订阅", icon: Bot },
+  { key: "subscriptions", label: "订阅管理", icon: CreditCard },
   { key: "calendar", label: "续费日历", icon: CalendarDays },
   { key: "analytics", label: "费用分析", icon: BarChart3 },
 ];

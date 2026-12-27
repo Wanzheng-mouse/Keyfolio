@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Eye, EyeOff, Lock, ShieldCheck, ArrowRight, KeyRound } from "lucide-react";
+import { Eye, EyeOff, Lock, ArrowRight, KeyRound } from "lucide-react";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { useVaultStore } from "@/stores/vaultStore";
 import { isTauriRuntime } from "@/lib/ipc";
@@ -57,8 +57,8 @@ export function LockScreen() {
   };
 
   return (
-    <div className="flex h-full w-full items-center justify-center bg-[#EFF4F1] p-6">
-      <div className="w-full max-w-[420px] rounded-[20px] border border-[#E4EBE7] bg-white p-8 shadow-sm">
+    <div className="flex h-full w-full flex-col items-center justify-center bg-white px-9 py-8">
+      <div className="w-full max-w-[380px]">
         {/* 品牌头部 */}
         <div className="flex flex-col items-center text-center">
           <BrandLogo size="lg" className="mb-4" />
@@ -72,14 +72,8 @@ export function LockScreen() {
           </p>
         </div>
 
-        {/* 安全算法标识 */}
-        <div className="mt-5 flex items-center justify-center gap-1.5 rounded-[10px] border border-[#B7E4CE] bg-[#E9F8F0] px-3 py-2 text-[12px] font-medium text-[#065F46]">
-          <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span>Argon2id + AES-256-GCM 纯本地零知识加密</span>
-        </div>
-
         {/* 表单 */}
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
           {isSetupMode && (
             <div>
               <label className="mb-1.5 block text-[13px] font-medium text-[#374151]">
@@ -176,11 +170,10 @@ export function LockScreen() {
           </button>
         </form>
 
-        {/* 底部提示 */}
         <p className="mt-5 text-center text-[11.5px] leading-relaxed text-[#9CA3AF]">
           {isTauriRuntime()
             ? "所有加密密钥仅驻留本地内存，锁定后自动清零。请牢记主密码，本地零知识架构无法找回。"
-            : "当前处于浏览器 UI 预览模式；安装 Rust 与 MSVC 后启动桌面端将连接真实 SQLite + Argon2id 加密引擎。"}
+            : "当前处于浏览器预览模式；桌面端将连接本地 SQLite 加密库。"}
         </p>
       </div>
     </div>

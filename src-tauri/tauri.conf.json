@@ -13,11 +13,11 @@
     "windows": [
       {
         "title": "钥册 Keyfolio",
-        "width": 1220,
-        "height": 780,
-        "minWidth": 980,
-        "minHeight": 640,
-        "resizable": true,
+        "width": 460,
+        "height": 490,
+        "minWidth": 420,
+        "minHeight": 450,
+        "resizable": false,
         "fullscreen": false,
         "center": true
       }
